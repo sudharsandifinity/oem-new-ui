@@ -92,10 +92,12 @@ export default function MRContentTab({
     if (!readOnly && !warehousesLoading && !(warehouses || []).length) dispatch(getWarehouses());
   }, [dispatch, readOnly]);
 
-  const applyDefaultWarehouse = (rowId) => {
-    if (!defaultWarehouse) return;
-    setRows((prev) => prev.map((r) => (r.id === rowId && !String(r.WarehouseCode ?? '').trim() ? { ...r, WarehouseCode: defaultWarehouse } : r)));
-  };
+  useEffect(() => {
+    if (readOnly || !defaultWarehouse) return;
+    const needsDefault = (r) => String(r.ItemCode ?? '').trim() && !String(r.WarehouseCode ?? '').trim();
+    if (!(rows || []).some(needsDefault)) return;
+    setRows((prev) => prev.map((r) => (needsDefault(r) ? { ...r, WarehouseCode: defaultWarehouse } : r)));
+  }, [rows, defaultWarehouse, readOnly, setRows]);
   const [uomModalOpen, setUomModalOpen] = useState(false);
   const [activeUomRowId, setActiveUomRowId] = useState(null);
 
@@ -140,7 +142,6 @@ export default function MRContentTab({
             );
             return withTrailingBomChildPicker(updated);
           });
-          applyDefaultWarehouse(rowId);
         }
       });
       return;
@@ -153,7 +154,6 @@ export default function MRContentTab({
         onSelect: (item) => {
           updateRow(rowId, 'ItemCode', item.ItemCode || '');
           updateRow(rowId, 'ItemDescription', item.ItemName || item.ItemDescription || '');
-          applyDefaultWarehouse(rowId);
           setRows((prev) => withTrailingChildSlot(prev, rowId));
         }
       });
@@ -166,7 +166,6 @@ export default function MRContentTab({
       onSelect: async (item) => {
         updateRow(rowId, 'ItemCode', item.ItemCode || '');
         updateRow(rowId, 'ItemDescription', item.ItemName || item.ItemDescription || '');
-        applyDefaultWarehouse(rowId);
         setRows((prev) => prev.filter((r) => r.ParentRowId !== rowId));
         if (item.ItemCode && (await fetchHasChildren(dispatch, item.ItemCode))) {
           setRows((prev) => {

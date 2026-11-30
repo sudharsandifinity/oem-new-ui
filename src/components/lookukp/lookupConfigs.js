@@ -297,12 +297,12 @@ export const LOOKUP_CONFIGS = {
       {
         key: 'warehouseCode',
         label: 'Warehouse Code',
-        dataKey: 'WhsCode'
+        dataKey: 'WarehouseCode'
       },
       {
         key: 'warehouseName',
         label: 'Warehouse Name',
-        dataKey: 'WhsName'
+        dataKey: 'WarehouseName'
       }
     ],
 
